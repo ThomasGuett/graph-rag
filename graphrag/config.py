@@ -52,6 +52,18 @@ class Settings(BaseSettings):
     extraction_concurrency: int = Field(default=4, ge=1, le=32)
     community_min_size: int = Field(default=3, ge=2, le=1000)
 
+    # Wiki.js integration
+    wiki_enabled: bool = True
+    wiki_provider: str = "wikijs"  # wikijs | filesystem
+    wiki_base_url: str = "http://wiki:3000"
+    wiki_public_base_url: str = "http://localhost:3000"
+    wiki_api_token: str = ""
+    wiki_locale: str = "en"
+    wiki_auto_publish: bool = True
+    wiki_publish_entities: bool = True
+    wiki_publish_communities: bool = True
+    wiki_content_root: Path = Field(default=_REPO_ROOT / "wiki" / "content")
+
     @field_validator("embedding_dim")
     @classmethod
     def _dim_must_be_2000(cls, v: int) -> int:

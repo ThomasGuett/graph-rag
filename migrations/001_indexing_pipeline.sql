@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS documents (
     CONSTRAINT documents_status_valid CHECK (
         status IN (
             'pending', 'chunking', 'extracting', 'resolving',
-            'building_communities', 'ready', 'failed'
+            'building_communities', 'wikifying', 'publishing_wiki',
+            'ready', 'failed'
         )
     )
 );

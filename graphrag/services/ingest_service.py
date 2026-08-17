@@ -20,6 +20,7 @@ from graphrag.services.embedding_service import EmbeddingService
 from graphrag.services.entity_resolution_service import EntityResolutionService
 from graphrag.services.extraction_service import ExtractionResult, ExtractionService
 from graphrag.services.graph_builder_service import GraphBuilderService
+from graphrag.services.wiki_publish_service import WikiPublishService
 
 
 class IngestService:
@@ -182,6 +183,31 @@ class IngestService:
                 **(job.progress or {}),
                 "communities": len(communities),
             }
+            await self.session.commit()
+
+            document = await self.get_document(document_id)
+            job = await self.get_job(current_job_id)
+            assert document is not None and job is not None
+
+            wiki_stats: dict[str, object] = {"skipped": True}
+            if self.settings.wiki_enabled and self.settings.wiki_auto_publish and document.node_id:
+                await self._set_stage(document, job, "wikifying")
+                await self.session.commit()
+
+                document = await self.get_document(document_id)
+                job = await self.get_job(current_job_id)
+                assert document is not None and job is not None
+
+                await self._set_stage(document, job, "publishing_wiki")
+                wiki = WikiPublishService(self.session, self.settings)
+                wiki_stats = await wiki.publish_after_ingest(document.node_id)
+                job.progress = {**(job.progress or {}), "wiki": wiki_stats}
+                await self.session.commit()
+
+            document = await self.get_document(document_id)
+            job = await self.get_job(current_job_id)
+            assert document is not None and job is not None
+
             document.status = "ready"
             document.error = None
             job.stage = "ready"

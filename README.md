@@ -17,6 +17,7 @@ docker compose up --build -d
 - Health: http://localhost:8080/api/v1/health  
 - pgAdmin: http://localhost:8091  
 - nginx: http://localhost:8000  
+- Wiki.js: http://localhost:3000 (complete setup wizard, then set `WIKI_API_TOKEN`)
 
 ## Configuration (`.env` next to `docker-compose.yml`)
 
@@ -36,19 +37,21 @@ docker compose up --build -d
 | `RETRIEVAL_TOP_K` / `EXPAND_HOPS` / `CONTEXT_TOKEN_BUDGET` | Retrieval defaults |
 | `GLOBAL_MAP_TOP_K` / `LOCAL_ENTITY_TOP_K` / `AUTO_ENTITY_SCORE_THRESHOLD` | Local/global/auto knobs |
 | `GLOBAL_MAP_CONCURRENCY` | Parallel community map LLM calls |
+| `WIKI_*` | Wiki.js publish after ingest — see [docs/WIKI_INTEGRATION.md](docs/WIKI_INTEGRATION.md) |
 
 ## API overview
 
 Base path: `/api/v1`
 
 - CRUD: `/nodes`, `/edges`, `/chunks` (+ `/chunks/batch`)
-- Ingest: `POST /documents` (chunk → extract → resolve → communities), `GET /documents`, `POST /documents/{id}/reindex`
+- Ingest: `POST /documents` (chunk → extract → resolve → communities → **wiki publish**), `GET /documents`, `POST /documents/{id}/reindex`
+- Wiki: `GET /wiki/pages`, `POST /wiki/pages/{node_id}/publish`, `POST /wiki/sync` — see [docs/WIKI_INTEGRATION.md](docs/WIKI_INTEGRATION.md)
 - Communities: `GET /communities`, `GET /communities/{id}`, `POST /communities/rebuild`
 - `POST /search` — retrieval with `mode=auto|local|global|hybrid`
 - `POST /qa` — retrieve → answer (global uses community map-reduce)
 - `GET /health`
 
-Existing volumes: apply `migrations/001_indexing_pipeline.sql` once if you upgraded from a pre-ingest schema.
+Existing volumes: apply `migrations/001_indexing_pipeline.sql` and `migrations/002_wiki_pages.sql` once if upgrading.
 
 ## Local development (without Docker for the API)
 
@@ -66,4 +69,4 @@ pytest
 
 ## Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md), and [docs/schema.sql](docs/schema.sql).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md), [docs/WIKI_INTEGRATION.md](docs/WIKI_INTEGRATION.md), and [docs/schema.sql](docs/schema.sql).
