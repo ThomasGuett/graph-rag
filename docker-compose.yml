@@ -11,6 +11,7 @@ services:
     volumes:
       - ./data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./init-wikijs-db.sh:/docker-entrypoint-initdb.d/02-init-wikijs-db.sh
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -29,11 +30,30 @@ services:
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
+      WIKI_BASE_URL: http://wiki:3000
     depends_on:
       postgres:
         condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+  wiki:
+    image: ghcr.io/requarks/wiki:2
+    container_name: graphrag-wiki
+    ports:
+      - "3000:3000"
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: wikijs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - wiki_data:/wiki/data
 
   pgadmin:
     image: dpage/pgadmin4
@@ -58,3 +78,4 @@ services:
 
 volumes:
   postgres_data:
+  wiki_data:

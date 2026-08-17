@@ -16,6 +16,8 @@ from graphrag.services.ingest_service import IngestService
 from graphrag.services.node_service import NodeService
 from graphrag.services.qa_service import QAService
 from graphrag.services.retrieval_service import RetrievalService
+from graphrag.services.wiki_publish_service import WikiPublishService
+from graphrag.services.wiki_sync_service import WikiSyncService
 
 
 def settings_dep() -> Settings:
@@ -82,3 +84,17 @@ def get_community_service(
     settings: Settings = Depends(settings_dep),
 ) -> CommunityService:
     return CommunityService(session, get_llm_client(), get_embedding_service(), settings)
+
+
+def get_wiki_publish_service(
+    session: AsyncSession = Depends(get_db_session),
+    settings: Settings = Depends(settings_dep),
+) -> WikiPublishService:
+    return WikiPublishService(session, settings)
+
+
+def get_wiki_sync_service(
+    session: AsyncSession = Depends(get_db_session),
+    settings: Settings = Depends(settings_dep),
+) -> WikiSyncService:
+    return WikiSyncService(session, settings)

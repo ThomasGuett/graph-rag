@@ -215,5 +215,42 @@ class CommunityDetailOut(CommunityOut):
     members: list[NodeOut] = Field(default_factory=list)
 
 
+class WikiPageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    node_id: UUID
+    slug: str
+    path: str
+    wiki_provider: str
+    wiki_external_id: str | None = None
+    title: str
+    sync_status: str
+    error: str | None = None
+    published_at: datetime | None = None
+    public_url: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class WikiPageDetailOut(WikiPageOut):
+    markdown: str
+
+
+class WikiSyncOut(BaseModel):
+    pages_synced: int
+    links_created: int
+
+
+class WikiPublishOut(BaseModel):
+    page: WikiPageOut
+
+
+class NodeWikiOut(BaseModel):
+    node_id: UUID
+    public_url: str | None = None
+    wiki_page: WikiPageOut | None = None
+
+
 class CommunityRebuildOut(BaseModel):
     communities: list[CommunityOut]

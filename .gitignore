@@ -7,7 +7,7 @@ build/
 .venv/
 venv/
 .env
-data/
+wiki/content/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
